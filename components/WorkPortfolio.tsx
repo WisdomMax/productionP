@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { mediaUrl } from "@/lib/media-url";
+import ResilientVideo from "@/components/ResilientVideo";
 
 type WorkItem = {
   id: string;
   src: string;
   poster: string;
+  youtubeId?: string;
   title: string;
   orientation: "landscape" | "portrait" | "square";
   duration: number;
@@ -113,14 +115,26 @@ export default function WorkPortfolio({ works }: { works: WorkItem[] }) {
               <div className="categoryGrid">
                 {items.map((work, index) => (
                   <article className={`categoryCard is-${work.orientation}`} key={work.id}>
-                    <video
-                      src={mediaUrl(work.src)}
-                      poster={work.poster}
-                      controls
-                      muted
-                      playsInline
-                      preload="metadata"
-                    />
+                    {work.youtubeId ? (
+                      <ResilientVideo
+                        src={mediaUrl(work.src)}
+                        poster={work.poster}
+                        youtubeId={work.youtubeId}
+                        orientation={work.orientation}
+                        title={work.title}
+                        controls
+                        playsInline
+                      />
+                    ) : (
+                      <video
+                        src={mediaUrl(work.src)}
+                        poster={work.poster}
+                        controls
+                        muted
+                        playsInline
+                        preload="metadata"
+                      />
+                    )}
                     <div>
                       <span>{String(index + 1).padStart(2, "0")}</span>
                       <strong>{work.title}</strong>

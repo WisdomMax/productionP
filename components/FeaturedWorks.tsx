@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import catalogData from "@/data/video-catalog.json";
 import { mediaUrl } from "@/lib/media-url";
+import ResilientVideo from "@/components/ResilientVideo";
 
 type Work = {
   id: string;
   src: string;
   poster: string;
+  youtubeId?: string;
   title: string;
   category: string;
   categoryLabel: string;
@@ -48,6 +50,10 @@ function Preview({ item }: { item: Work }) {
     video.pause();
     video.currentTime = 0;
   };
+
+  if (!item.src) {
+    return <img src={item.poster} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />;
+  }
 
   return (
     <video
@@ -143,7 +149,16 @@ export default function FeaturedWorks() {
             닫기 ×
           </button>
           <div className={`videoModalFrame is-${selected.orientation}`}>
-            <video src={mediaUrl(selected.src)} controls autoPlay muted playsInline />
+            <ResilientVideo
+              src={mediaUrl(selected.src)}
+              poster={selected.poster}
+              youtubeId={selected.youtubeId}
+              orientation={selected.orientation}
+              title={selected.title}
+              controls
+              autoPlay
+              playsInline
+            />
             <footer>
               <strong>{selected.title}</strong>
               <span>{selected.categoryLabel}</span>

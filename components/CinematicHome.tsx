@@ -15,6 +15,7 @@ type Work = {
   id: string;
   src: string;
   poster: string;
+  youtubeId?: string;
   title: string;
   categoryLabel: string;
   orientation: "landscape" | "portrait" | "square";
@@ -106,7 +107,7 @@ function WorkObject({ work, index }: { work: Work; index: number }) {
           </span>
           <span className="cinemaObjectFace">
             <img src={work.poster} alt="" />
-            <video ref={videoRef} src={mediaUrl(work.src)} muted loop playsInline preload="none" />
+            {work.src ? <video ref={videoRef} src={mediaUrl(work.src)} muted loop playsInline preload="none" /> : null}
             <i>{String(index + 1).padStart(2, "0")}</i>
           </span>
           <span className="cinemaObjectMeta">
@@ -320,6 +321,8 @@ export default function CinematicHome() {
               ref={playerVideoRef}
               src={mediaUrl(selected.src)}
               poster={selected.poster}
+              youtubeId={selected.youtubeId}
+              orientation={selected.orientation}
               title={selected.title}
               controls
               autoPlay

@@ -10,6 +10,7 @@ type VideoItem = {
   id: string;
   src: string;
   poster: string;
+  youtubeId?: string;
   title: string;
   category: string;
   categoryLabel: string;
@@ -58,7 +59,7 @@ function VideoCard({ item, index, onSelect }: { item: VideoItem; index: number; 
     >
       <span className="archiveWorkMedia">
         <img src={item.poster} alt="" />
-        <video ref={videoRef} src={mediaUrl(item.src)} muted loop playsInline preload="none" />
+        {item.src ? <video ref={videoRef} src={mediaUrl(item.src)} muted loop playsInline preload="none" /> : null}
         <i>{String(index + 1).padStart(2, "0")}</i>
         <b>PLAY ↗</b>
       </span>
@@ -168,6 +169,8 @@ export default function VideoArchive({ mode = "works" }: { mode?: "works" | "awa
             <ResilientVideo
               src={mediaUrl(selected.src)}
               poster={selected.poster}
+              youtubeId={selected.youtubeId}
+              orientation={selected.orientation}
               title={selected.title}
               controls
               autoPlay

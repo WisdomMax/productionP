@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import catalogData from "@/data/video-catalog.json";
 import { mediaUrl } from "@/lib/media-url";
+import ResilientVideo from "@/components/ResilientVideo";
 
 type AwardWork = {
   id: string;
   src: string;
   poster: string;
+  youtubeId?: string;
   title: string;
   status: string | null;
   orientation: "landscape" | "portrait" | "square";
@@ -33,6 +35,10 @@ function AwardPreview({ work }: { work: AwardWork }) {
     video.pause();
     video.currentTime = 0;
   };
+
+  if (!work.src) {
+    return <img src={work.poster} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />;
+  }
 
   return (
     <video
@@ -217,7 +223,16 @@ export default function AwardsShowcase() {
             닫기 ×
           </button>
           <div className={`videoModalFrame is-${selected.orientation}`}>
-            <video src={mediaUrl(selected.src)} controls autoPlay muted playsInline />
+            <ResilientVideo
+              src={mediaUrl(selected.src)}
+              poster={selected.poster}
+              youtubeId={selected.youtubeId}
+              orientation={selected.orientation}
+              title={selected.title}
+              controls
+              autoPlay
+              playsInline
+            />
             <footer>
               <strong>{selected.title}</strong>
               <span>P LAB 교육생 수상작</span>

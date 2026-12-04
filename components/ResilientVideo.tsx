@@ -6,10 +6,12 @@ type LoadState = "loading" | "ready" | "retrying" | "error";
 
 type ResilientVideoProps = VideoHTMLAttributes<HTMLVideoElement> & {
   title: string;
+  youtubeId?: string;
+  orientation?: "landscape" | "portrait" | "square";
 };
 
 const ResilientVideo = forwardRef<HTMLVideoElement, ResilientVideoProps>(function ResilientVideo(
-  { title, src, poster, ...props },
+  { title, src, poster, youtubeId, orientation = "landscape", autoPlay, ...props },
   forwardedRef,
 ) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -72,6 +74,26 @@ const ResilientVideo = forwardRef<HTMLVideoElement, ResilientVideoProps>(functio
     return clearRetryTimer;
   }, [src, clearRetryTimer]);
 
+  if (youtubeId) {
+    const params = new URLSearchParams({
+      autoplay: autoPlay ? "1" : "0",
+      rel: "0",
+      playsinline: "1",
+      modestbranding: "1",
+    });
+    return (
+      <div className={`resilientVideoFrame is-youtube is-${orientation}`}>
+        <iframe
+          className="youtubeEmbedFrame"
+          src={`https://www.youtube.com/embed/${youtubeId}?${params.toString()}`}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+        />
+      </div>
+    );
+  }
+
   return (
     <div className={`resilientVideoFrame is-${loadState}`}>
       <video
@@ -79,6 +101,7 @@ const ResilientVideo = forwardRef<HTMLVideoElement, ResilientVideoProps>(functio
         ref={setRefs}
         src={src}
         poster={poster}
+        autoPlay={autoPlay}
         preload="auto"
         onCanPlay={handleCanPlay}
         onPlaying={handleCanPlay}

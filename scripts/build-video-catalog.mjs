@@ -30,6 +30,14 @@ const posterTimeOverridesPath = join(projectRoot, "data", "video-poster-time-ove
 const posterTimeOverrides = existsSync(posterTimeOverridesPath)
   ? JSON.parse(readFileSync(posterTimeOverridesPath, "utf8"))
   : {};
+const youtubeOverridesPath = join(projectRoot, "data", "video-youtube-overrides.json");
+const youtubeOverrides = existsSync(youtubeOverridesPath)
+  ? JSON.parse(readFileSync(youtubeOverridesPath, "utf8"))
+  : {};
+const youtubeOnlyPath = join(projectRoot, "data", "youtube-only-videos.json");
+const youtubeOnlyVideos = existsSync(youtubeOnlyPath)
+  ? JSON.parse(readFileSync(youtubeOnlyPath, "utf8"))
+  : [];
 
 const categories = {
   "01-commercial": { order: 1, slug: "commercial", label: "광고" },
@@ -204,14 +212,50 @@ const catalog = discovered
     title = titleOverrides[item.fileName] ?? titleOverrides[item.id] ?? title;
     const industries =
       industryOverrides[item.fileName] ?? industryOverrides[item.id] ?? [];
-    return { ...item, title, industries };
-  })
-  .sort(
-    (a, b) =>
-      (b.mtime ?? 0) - (a.mtime ?? 0) ||
-      a.categoryOrder - b.categoryOrder ||
-      a.fileName.localeCompare(b.fileName, "ko"),
-  );
+    const youtubeId =
+      youtubeOverrides[item.fileName] ?? youtubeOverrides[item.id] ?? undefined;
+    return { ...item, title, industries, ...(youtubeId ? { youtubeId } : {}) };
+  });
 
-writeFileSync(outputPath, `${JSON.stringify(catalog, null, 2)}\n`);
-console.log(`Video catalog: ${catalog.length} works`);
+const youtubeOnlyCatalog = youtubeOnlyVideos.map((entry) => {
+  const category = categoriesBySlug.get(entry.category);
+  if (!category) {
+    throw new Error(`Unknown category "${entry.category}" in youtube-only-videos.json`);
+  }
+  const assignedCategorySlugs = entry.categories ?? [category.slug];
+  const assignedCategories = assignedCategorySlugs.map((slug) => {
+    const assigned = categoriesBySlug.get(slug);
+    if (!assigned) throw new Error(`Unknown category "${slug}" in youtube-only-videos.json`);
+    return assigned;
+  });
+  return {
+    id: entry.id,
+    fileName: entry.fileName,
+    src: "",
+    poster: entry.poster ?? `https://i.ytimg.com/vi/${entry.youtubeId}/hqdefault.jpg`,
+    youtubeId: entry.youtubeId,
+    category: category.slug,
+    categoryLabel: category.label,
+    categoryOrder: category.order,
+    categories: assignedCategories.map((c) => c.slug),
+    categoryLabels: assignedCategories.map((c) => c.label),
+    status: entry.status ?? null,
+    orientation: entry.orientation ?? "landscape",
+    width: entry.width ?? 1920,
+    height: entry.height ?? 1080,
+    duration: entry.duration ?? 0,
+    mtime: entry.mtime ?? Date.now(),
+    title: entry.title,
+    industries: entry.industries ?? [],
+  };
+});
+
+const fullCatalog = [...catalog, ...youtubeOnlyCatalog].sort(
+  (a, b) =>
+    (b.mtime ?? 0) - (a.mtime ?? 0) ||
+    a.categoryOrder - b.categoryOrder ||
+    a.fileName.localeCompare(b.fileName, "ko"),
+);
+
+writeFileSync(outputPath, `${JSON.stringify(fullCatalog, null, 2)}\n`);
+console.log(`Video catalog: ${fullCatalog.length} works`);
